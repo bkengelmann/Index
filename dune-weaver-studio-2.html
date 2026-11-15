@@ -1494,7 +1494,7 @@ function save() {
   if (!ready()) return;
   const name = fileName();
   try {
-    const url = URL.createObjectURL(new Blob([exportText()], { type: 'text/plain' }));
+    const url = URL.createObjectURL(new Blob([exportText()], { type: 'application/octet-stream' }));
     const a = document.createElement('a');
     a.href = url; a.download = name;
     document.body.appendChild(a); a.click(); a.remove();
@@ -1502,7 +1502,7 @@ function save() {
     say('Saved ' + name + ' with ' + points.length.toLocaleString() + ' points. If no download appeared, use Share or Copy as text.');
   } catch (e) { say('This browser blocked the download. Use Share or Copy as text instead.', true); }
 }
-function shareFile() { return new File([exportText()], fileName(), { type: 'text/plain' }); }
+function shareFile() { return new File([exportText()], fileName(), { type: SHARE_TYPE }); }
 async function share() {
   if (!ready()) return;
   try { const f = shareFile(); await navigator.share({ files: [f], title: f.name }); say('Shared ' + f.name + '.'); }
@@ -1527,7 +1527,15 @@ $('fname').addEventListener('input', () => { nameEdited = true; });
 $('reverse').addEventListener('change', e => { state.reverse = e.target.checked; schedule(); });
 for (const r of document.querySelectorAll('input[name=start]')) r.addEventListener('change', () => { state.start = r.value; schedule(); });
 for (const r of document.querySelectorAll('input[name=end]')) r.addEventListener('change', () => { state.end = r.value; schedule(); });
-try { if (navigator.canShare && navigator.canShare({ files: [new File(['0 0\n'], 'test.thr', { type: 'text/plain' })] })) $('share').hidden = false; } catch (e) {}
+/* iOS adds .txt to a text/plain file, and the table only takes .thr, so prefer a generic binary type */
+let SHARE_TYPE = 'text/plain';
+try {
+  if (navigator.canShare) {
+    for (const t of ['application/octet-stream', 'text/plain']) {
+      if (navigator.canShare({ files: [new File(['0 0\n'], 'test.thr', { type: t })] })) { SHARE_TYPE = t; $('share').hidden = false; break; }
+    }
+  }
+} catch (e) {}
 if (window.ResizeObserver) new ResizeObserver(fit).observe(cv); else window.addEventListener('resize', fit);
 fit();
 syncFamily();
