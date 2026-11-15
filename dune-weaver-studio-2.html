@@ -245,6 +245,8 @@ select,input[type=text],textarea{
     </div>
     <label class="check"><input type="checkbox" id="reverse"> Draw in reverse</label>
     <p class="hint">Center and Edge add a short spiral so the pattern chains cleanly with its neighbors in a playlist.</p>
+    <label class="check"><input type="checkbox" id="mirror" checked> Mirror the saved file for the table</label>
+    <p class="hint">The preview always shows what you should see on the sand. If text comes out backwards on your table, switch this.</p>
 
     <h2>Save</h2>
     <div class="field">
@@ -1208,7 +1210,8 @@ function thrText(p, title, summary) {
    Interface
    ============================================================ */
 const $ = id => document.getElementById(id);
-const state = { family: 'lettering', values: {}, start: 'as', end: 'as', reverse: false };
+const state = { family: 'lettering', values: {}, start: 'as', end: 'as', reverse: false, mirror: true };
+try { const m = localStorage.getItem('dws2.mirror'); if (m !== null) state.mirror = m === '1'; } catch (e) {}
 for (const f in FAMILIES) { state.values[f] = {}; for (const q of FAMILIES[f].params) state.values[f][q.k] = q.val; }
 
 let points = [], pending = false, anim = null, nameEdited = false;
@@ -1485,7 +1488,9 @@ function fileName() {
 function exportText() {
   const fam = FAMILIES[state.family], vals = state.values[state.family];
   const summary = fam.params.map(q => q.k + '=' + String(q.type === 'image' ? (IMG ? IMG.name : '') : vals[q.k]).replace(/\s+/g, ' ')).join(' ') + ' start=' + state.start + ' end=' + state.end + (state.reverse ? ' reversed' : '');
-  return thrText(points, fam.name, summary);
+  /* some tables turn the other way; flip left-to-right by reflecting theta */
+  const out = state.mirror ? points.map(q => ({ t: Math.PI - q.t, r: q.r })) : points;
+  return thrText(out, fam.name, summary + (state.mirror ? ' mirrored' : ''));
 }
 function say(msg, bad) { const s = $('status'); s.textContent = msg; s.className = bad ? 'bad' : ''; }
 function ready() { if (points.length < 2) { say('Nothing to save yet. ' + (FAMILIES[state.family].empty || 'These settings produce no path.'), true); return false; } return true; }
@@ -1525,6 +1530,8 @@ $('share').addEventListener('click', share);
 $('copy').addEventListener('click', copy);
 $('fname').addEventListener('input', () => { nameEdited = true; });
 $('reverse').addEventListener('change', e => { state.reverse = e.target.checked; schedule(); });
+$('mirror').checked = state.mirror;
+$('mirror').addEventListener('change', e => { state.mirror = e.target.checked; try { localStorage.setItem('dws2.mirror', state.mirror ? '1' : '0'); } catch (err) {} });
 for (const r of document.querySelectorAll('input[name=start]')) r.addEventListener('change', () => { state.start = r.value; schedule(); });
 for (const r of document.querySelectorAll('input[name=end]')) r.addEventListener('change', () => { state.end = r.value; schedule(); });
 /* iOS adds .txt to a text/plain file, and the table only takes .thr, so prefer a generic binary type */
