@@ -1,7 +1,7 @@
 /* Dune Weaver Studio offline cache.
    Pages: network first, so updates show up; cached copy when offline.
    Icons and fonts: cache first. */
-const CACHE = 'dws-v1';
+const CACHE='dws-v2';
 const CORE = ['./', 'index.html', 'manifest.webmanifest', 'icons/logo.svg', 'icons/apple-touch-icon.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', e => {
