@@ -241,7 +241,7 @@ a.btn{color:var(--ink)}
   <section class="stage" aria-label="Preview">
     <div class="table"><canvas id="disc" width="600" height="600" role="img" aria-label="Sand table preview"></canvas></div>
     <div class="scrub">
-      <button id="play2" type="button" aria-label="Watch it draw">Play</button>
+      <button id="play2" type="button">Play</button>
       <input type="range" id="scrub" min="0" max="1000" step="1" value="1000" aria-label="Scrub through the drawing">
     </div>
     <p id="clock" aria-live="off"></p>
@@ -302,7 +302,7 @@ a.btn{color:var(--ink)}
       <a class="btn" id="opentable" href="#" target="_blank" rel="noopener" style="text-align:center;text-decoration:none;display:flex;align-items:center;justify-content:center">Open table app</a>
     </div>
     <p id="tstatus" aria-live="polite"></p>
-    <p class="hint">Send to table opens a tab where the table answers. "success": true means the pattern is in the table's custom patterns, ready to run from the table app. Your phone needs to be on the same Wi-Fi as the table.</p>
+    <p class="hint">Send to table opens a tab where the table answers. "success": true means the pattern is in the table's custom patterns, ready to run from the table app. Your phone needs to be on the same Wi-Fi as the table. If the browser warns that the form isn't secure, that's because the table talks plain http; send anyway, it stays on your home network.</p>
     <div class="ctl" style="margin-top:16px">
       <label for="tspeed">Table speed</label>
       <output id="o_tspeed"></output>
